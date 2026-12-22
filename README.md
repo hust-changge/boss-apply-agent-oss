@@ -6,6 +6,10 @@
 
 按城市和关键词搜索 BOSS 直聘岗位，读完职位描述（JD）再筛选，用简历里的真实经历起草招呼语。你可以逐条修改、确认发送，再按城市、薪资或文案查看回复情况。
 
+**Chrome / Edge 插件 v0.3.0**　**[下载完整版 ZIP](https://github.com/hust-changge/boss-apply-agent-oss/releases/download/v0.3.0/boss-helper-full-0.3.0.zip) · [下载免费版 ZIP](https://github.com/hust-changge/boss-apply-agent-oss/releases/download/v0.3.0/boss-helper-free-0.3.0.zip) · [查看发布说明](https://github.com/hust-changge/boss-apply-agent-oss/releases/tag/v0.3.0)**
+
+两个版本都可免费下载，选一个即可。完整版可自备 API Key 启用 AI，免费版只用本地模板。解压后按下方步骤加载，无需安装 Python。
+
 **[下载源码 ZIP](https://github.com/hust-changge/boss-apply-agent-oss/archive/refs/heads/main.zip) · [安装插件](#安装浏览器插件) · [体验工作台](#启动-python-工作台) · [常见问题](#常见问题) · [反馈问题](https://github.com/hust-changge/boss-apply-agent-oss/issues)**
 
 ![Python 工作台演示，展示四个虚构岗位的筛选进度、投递方式和本轮设置](docs/workbench.png)
@@ -17,7 +21,7 @@
 |  | 浏览器插件 | Python 工作台 |
 | --- | --- | --- |
 | 适合谁 | 想直接在 Chrome 或 Edge 里使用 | 想先离线演练，或在本机管理投递批次 |
-| 安装 | 加载源码目录，无需编译 | 安装 Python 和依赖，启动本机服务 |
+| 安装 | 下载插件 ZIP，解压后加载 | 安装 Python 和依赖，启动本机服务 |
 | 浏览器 | Chrome 116+ 或支持 Manifest V3 的 Edge | Windows 使用 Chrome / Edge，macOS 默认使用 Safari |
 | 读岗位详情 | 每次读取一个岗位 | Chrome / Edge 自动模式可设置并发读取，逐条发送 |
 | 简历与文案 | 本地模板、自定义模板轮换、可选 AI | 本地模板、可选 AI 提取档案和试写招呼语 |
@@ -28,9 +32,9 @@
 
 ## 安装浏览器插件
 
-1. [下载源码](https://github.com/hust-changge/boss-apply-agent-oss/archive/refs/heads/main.zip)并解压到固定目录。也可以用 Git 克隆仓库。
+1. 下载上方的完整版或免费版 ZIP，解压到固定文件夹。建议每个版本使用单独的目录。
 2. 在地址栏输入 `chrome://extensions` 或 `edge://extensions`，开启「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择包含 [manifest.json](browser-extension/manifest.json) 的 **`browser-extension/`** 目录。选到仓库根目录会提示找不到清单文件。
+3. 点「加载已解压的扩展程序」，选择解压后**直接包含 `manifest.json` 的文件夹**。如果下载的是整个项目源码，请选其中的 [`browser-extension/`](browser-extension/) 目录。
 4. 点工具栏上的插件图标，选择「打开 BOSS 窗口」，在新窗口手动登录。
 5. 在「设置」导入文字版 PDF、TXT、Markdown 或粘贴简历正文，填写关键词和城市。首次使用建议点「从 BOSS 同步筛选项」，再保存设置。
 
