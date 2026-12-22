@@ -1,0 +1,120 @@
+{
+  "_说明": "示例投递偏好。请按自己的求职方向修改，密钥请单独保存。",
+  "ledger_path": "投递台账.md",
+  "queries": [
+    "AI应用开发实习",
+    "大模型应用开发实习",
+    "Agent开发实习",
+    "AI全栈实习",
+    "LLM应用开发实习",
+    "RAG实习",
+    "Java后端实习",
+    "Python后端开发实习",
+    "后端开发实习"
+  ],
+  "cities_primary": {
+    "武汉": "101200100",
+    "北京": "101010100",
+    "上海": "101020100",
+    "深圳": "101280600",
+    "杭州": "101210100",
+    "广州": "101280100"
+  },
+  "cities_supplement": {
+    "成都": "101270100",
+    "长沙": "101180100",
+    "南京": "101190100",
+    "西安": "101110100",
+    "厦门": "101230200",
+    "重庆": "101060100"
+  },
+  "search_filters": {
+    "_说明": "拼进 BOSS 搜索链接的筛选（服务端筛选，与 BOSS 网页筛选栏一致）。名称以 data/boss_filters.json 为准：先在工作台点「从 BOSS 同步筛选项」（或运行 boss_filters.py fetch）。modes 里每个启用的模式单独搜一遍；common 对所有模式生效。",
+    "modes": {
+      "实习": {
+        "jobType": [
+          "实习"
+        ]
+      },
+      "校招/秋招": {
+        "experience": [
+          "在校生",
+          "应届生"
+        ]
+      }
+    },
+    "active_modes": [
+      "实习"
+    ],
+    "common": {
+      "degree": [
+        "本科",
+        "硕士"
+      ],
+      "salary": [],
+      "scale": [
+        "500-999人",
+        "1000-9999人",
+        "10000人以上"
+      ],
+      "stage": [],
+      "industry": []
+    }
+  },
+  "title_include": "AI|人工智能|大模型|LLM|Agent|智能体|RAG|算法应用|后端|服务端|全栈|Java|Python|Golang|Go开发|研发|开发工程师|软件开发",
+  "title_exclude": "销售|客服|管培|运营|实施|售前|售后|讲师|老师|教师|主播|电话|兼职|日结|测试|运维|标注|数据录入|前端(?!.*全栈)|iOS|安卓|Android|嵌入式|硬件|PLC|电气|产品经理|产品助理|设计师|漫剧|编剧|编导|训练师|玩法设计|抽卡|试玩广告|技术支持|招聘(?!.*开发)",
+  "campus_signals": "实习|在校|应届|校招|27届|28届|2027届|2028届|研一|研二|研三|在读|应届生可投|实习生|日常实习|暑期实习",
+  "social_tag_pattern": "^(1-3年|3-5年|5-10年|10年以上|\\d+年以上)$",
+  "jd_shell_words": "无责底薪|提成|带薪培训|轮岗|包住|免费住宿|日结|完工结|底薪\\+|电话邀约|招生|课程顾问",
+  "jd_hard_reject": "(?<!实习)(?:[3-9]|十)年以上(?:相关|工作|开发)?经验|(?<!硕士)(?<!硕士[、/或及和])博士(?:学历|及以上)",
+  "local_filters": {
+    "_说明": "读 JD 后的本地规则（BOSS 没有的筛选）。null / 0 表示不限。",
+    "recruit_types": [
+      "日常实习",
+      "暑期实习"
+    ],
+    "graduation_year": null,
+    "max_days_per_week": null,
+    "available_months": null,
+    "min_salary_daily": 200,
+    "min_salary_monthly_k": 0,
+    "min_company_size": 500,
+    "unknown_company_size": "review"
+  },
+  "one_job_per_company_per_round": true,
+  "exclude_companies": [],
+  "greeting": {
+    "target_chars": 100,
+    "max_chars": 130,
+    "banned_phrases": [
+      "主导",
+      "精通"
+    ],
+    "required_tone": "正式书面语，结尾如「期待进一步沟通，盼复。」"
+  },
+  "send": {
+    "max_per_run": 120,
+    "gap_seconds_min": 0,
+    "gap_seconds_max": 0
+  },
+  "auto": {
+    "_说明": "自动投递启动后按筛选条件连续处理，达到本轮上限或没有剩余岗位时结束。",
+    "max_send": 20
+  },
+  "llm": {
+    "_说明": "根据简历和 JD 写招呼语的模型（OpenAI 兼容接口）。API Key 放在 secrets.local.json 或环境变量 DEEPSEEK_API_KEY。",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "timeout_seconds": 60
+  },
+  "pace": {
+    "_说明": "工作台按剩余名额分批读取 JD，默认每批最多 10 条。保留页面加载等待。rest_every 和 rest_seconds 均大于 0 时才定期休息，默认关闭。达到本轮投递上限或没有剩余岗位时结束。",
+    "nav_seconds": 8,
+    "tab_wait_seconds": 7,
+    "extra_wait_seconds": 3,
+    "detail_tabs": 2,
+    "rest_every": 0,
+    "rest_seconds": 0,
+    "jd_target_factor": 2
+  }
+}

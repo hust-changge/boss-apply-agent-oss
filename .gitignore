@@ -1,0 +1,16 @@
+data/
+*.pdf
+*.zip
+.DS_Store
+__pycache__/
+*.pyc
+.send-lock/
+secrets.local.json
+.env
+
+投递台账.md
+.venv/
+.env.*
+*.local.json
+*.log
+archive/

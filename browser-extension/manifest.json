@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "BOSS 投递助手",
+  "version": "0.3.0",
+  "description": "在 BOSS 直聘上按条件搜索岗位、规则筛选 JD、生成招呼语，人工审核或授权后逐条发送。",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "unlimitedStorage", "tabs", "scripting", "alarms"],
+  "host_permissions": ["https://www.zhipin.com/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [{
+    "matches": ["https://www.zhipin.com/web/geek/chat*"],
+    "js": ["lib/reply-events.js"],
+    "run_at": "document_idle"
+  }],
+  "action": { "default_title": "打开 BOSS 投递助手" },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}

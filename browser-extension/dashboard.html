@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BOSS 投递助手</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="top">
+    <h1>BOSS 投递助手 <span id="edition" class="edition"></span></h1>
+    <nav class="steps" aria-label="投递流程">
+      <button data-tab="settings" class="step"><span class="num">1</span>设置</button>
+      <span class="step-line" aria-hidden="true"></span>
+      <button data-tab="run" class="step"><span class="num">2</span>投递</button>
+      <span class="step-line" aria-hidden="true"></span>
+      <button data-tab="monitor" class="step"><span class="num">3</span>监控</button>
+    </nav>
+    <div class="top-actions">
+      <button data-tab="records" class="ghost records-link">投递记录</button>
+      <button id="open-boss" class="ghost">打开 BOSS 窗口</button>
+      <button id="check-login" class="ghost">检查登录</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 第 2 步：投递 -->
+    <section id="tab-run" class="tab">
+      <div class="card notice" id="busy-card" hidden>
+        <p id="busy-text"></p>
+        <button data-tab="monitor" class="primary">去监控 →</button>
+      </div>
+
+      <div class="card" id="summary-card">
+        <div class="status-head">
+          <h2>本轮条件</h2>
+          <button data-tab="settings" class="ghost">修改设置</button>
+        </div>
+        <dl class="summary" id="summary"></dl>
+      </div>
+
+      <div class="card" id="start-card">
+        <h2>启动任务</h2>
+        <p class="hint">先在 BOSS 窗口登录。任务会按上面的条件搜索，读取 JD 后按规则筛选，再写招呼语。开始后会切到「监控」查看进度。</p>
+        <div class="mode-row">
+          <label class="mode"><input type="radio" name="mode" value="manual" checked>
+            <span><b>手动审核</b>：准备好招呼语后由你逐条核对，勾选确认才发送</span></label>
+          <label class="mode"><input type="radio" name="mode" value="auto">
+            <span><b>授权自动投递</b>：通过筛选后直接联系招聘方，直到达到本轮上限或每日上限</span></label>
+        </div>
+        <div id="auto-options" class="auto-options" hidden>
+          <label>本轮上限 <input type="number" id="max-send" min="1" max="150" value="20"> 条</label>
+          <label class="check"><input type="checkbox" id="authorize">
+            我已核对本轮的关键词、城市、上限和发送间隔，授权插件直接给招聘方发送招呼语</label>
+        </div>
+        <div class="row">
+          <button id="start" class="primary">开始</button>
+          <span id="start-error" class="error"></span>
+        </div>
+      </div>
+
+      <div class="card" id="review-card" hidden>
+        <div class="status-head">
+          <h2>候选岗位 <span id="review-count" class="muted"></span></h2>
+          <div class="row">
+            <label class="check"><input type="checkbox" id="select-all"> 全选可发送的</label>
+            <button id="find-more" class="ghost" hidden>继续找更多岗位</button>
+            <button id="review-new-run" class="ghost" hidden>新建任务</button>
+          </div>
+        </div>
+        <div id="review-list" class="review-list"></div>
+        <div class="send-bar">
+          <label class="check"><input type="checkbox" id="confirm-send">
+            我已核对所选岗位的公司和招呼语，确认发送</label>
+          <button id="send-selected" class="primary">确认发送所选</button>
+          <span id="send-error" class="error"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 步：监控 -->
+    <section id="tab-monitor" class="tab">
+      <div class="card empty" id="monitor-empty">
+        <h2>还没有任务</h2>
+        <p class="hint">完成设置后，在「投递」里启动任务，这里会显示实时进度。</p>
+        <button data-tab="run" class="primary">去投递 →</button>
+      </div>
+
+      <div class="card" id="status-card" hidden>
+        <div class="status-head">
+          <div>
+            <h2 id="status-title" role="status">任务</h2>
+            <p id="status-message" class="message"></p>
+          </div>
+          <div class="row">
+            <button id="pause" class="ghost">暂停</button>
+            <button id="resume-run" class="primary">继续</button>
+            <button id="go-review" class="primary" data-tab="run" hidden>去审核候选岗位 →</button>
+            <button id="end" class="ghost danger">结束任务</button>
+            <button id="new-run" class="ghost">新建任务</button>
+          </div>
+        </div>
+        <div class="monitor-times">
+          <span>运行用时 <b id="run-elapsed"></b></span>
+          <span id="gap-countdown" hidden></span>
+          <span id="run-updated"></span>
+        </div>
+        <div class="monitor-progress">
+          <div>
+            <div class="meter-title"><b id="search-count"></b><span id="search-remain"></span></div>
+            <div class="progress" aria-hidden="true"><div id="search-bar"></div></div>
+          </div>
+          <div id="send-meter" hidden>
+            <div class="meter-title"><b id="quota-count"></b><span id="quota-remain"></span></div>
+            <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+          </div>
+        </div>
+        <dl class="stats" id="stats"></dl>
+        <p id="monitor-note" class="hint"></p>
+        <p id="monitor-warning" class="error" hidden></p>
+      </div>
+
+      <div class="card" id="results-card" hidden>
+        <div class="status-head">
+          <h2>本轮发送结果 <span id="results-count" class="muted"></span></h2>
+          <div class="segmented" id="monitor-filters" role="group" aria-label="筛选本轮发送结果">
+            <button data-kind="all" class="active">全部</button>
+            <button data-kind="uncertain">待核验</button>
+            <button data-kind="failed">发送失败</button>
+            <button data-kind="skipped">已跳过</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="results-table">
+          <thead><tr><th>时间</th><th>公司</th><th>岗位</th><th>结果</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="hint" id="results-empty" hidden>暂无符合此条件的记录。</p>
+      </div>
+
+      <div class="card" id="log-card" hidden>
+        <h2>运行记录</h2>
+        <ol id="log" class="log-list"></ol>
+      </div>
+    </section>
+
+    <!-- 第 1 步：设置 -->
+    <section id="tab-settings" class="tab settings">
+      <form id="settings-form">
+        <header class="settings-head">
+          <h2>设置</h2>
+          <p>先填好下面三项必填，其余设置都有默认值，需要时再展开调整。</p>
+        </header>
+
+        <!-- 必填：简历、关键词、城市 -->
+        <div class="card essentials">
+          <div class="req-field resume-box" data-required="resume">
+            <div class="field-head">
+              <h3><label for="resume">简历</label> <span class="tag tag-req">必填</span></h3>
+              <div class="field-actions">
+                <button type="button" id="resume-upload" class="ghost">上传简历文件</button>
+                <input type="file" id="resume-file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" hidden>
+              </div>
+            </div>
+
+            <div id="resume-file-card" class="file-card" hidden>
+              <span class="file-ext" id="resume-file-ext">PDF</span>
+              <div class="file-meta">
+                <b id="resume-file-name"></b>
+                <span id="resume-file-info" class="muted"></span>
+              </div>
+            </div>
+            <p id="resume-file-result" class="status-line" hidden></p>
+
+            <textarea id="resume" rows="9" placeholder="上传文字版 PDF、TXT、MD，或直接粘贴简历文字"></textarea>
+            <p class="hint">下面是从文件里读出的文字，招呼语只引用这里出现过的经历、技能和数字。请核对表格和两栏排版的部分，可以直接改。</p>
+
+            <div class="image-row">
+              <label class="switch-line"><input type="checkbox" id="attach-image">
+                <span><b>同时发送图片版简历</b><span class="muted" id="image-info">文字招呼确认发出后，在同一会话再发一张简历图片。</span></span></label>
+              <div class="image-box" id="image-box" hidden>
+                <img id="image-preview" alt="图片简历预览" hidden>
+                <div class="image-side">
+                  <div class="row">
+                    <button type="button" id="image-from-pdf" class="ghost" hidden>用上传的 PDF 生成</button>
+                    <button type="button" id="image-upload" class="ghost">上传图片（PNG / JPG）</button>
+                    <input type="file" id="image-file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden>
+                    <button type="button" id="image-remove" class="ghost danger" hidden>删除图片</button>
+                  </div>
+                  <span id="image-result" class="muted"></span>
+                  <p class="hint">图片会直接发给招聘方，请确认上面的电话、邮箱等信息可以公开。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="essentials-row">
+            <div class="req-field" data-required="queries">
+              <h3><label for="queries">岗位关键词</label> <span class="tag tag-req">必填</span></h3>
+              <textarea id="queries" rows="6" placeholder="每行一个，例如：Java后端实习"></textarea>
+            </div>
+            <div class="req-field" data-required="cities">
+              <h3>城市 <span class="tag tag-req">必填</span></h3>
+              <div id="cities" class="chips" role="group" aria-label="城市"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 其余设置：默认收起，标题行显示当前取值 -->
+        <h2 class="group-title">其余设置 <span class="muted">都有默认值，可以不改</span></h2>
+        <div class="groups">
+          <details class="group" data-group="filters">
+            <summary><span class="g-name">搜索筛选</span><span class="g-sum" id="sum-filters"></span></summary>
+            <div class="g-body">
+              <div class="grid2">
+                <div>
+                  <h4>BOSS 搜索条件</h4>
+                  <p class="hint" id="filter-source"></p>
+                  <button type="button" id="sync-filters" class="ghost">从 BOSS 同步筛选项</button>
+                  <fieldset><legend>搜索模式（每个模式单独搜一遍）</legend><div id="modes" class="chips"></div></fieldset>
+                  <fieldset><legend>学历要求</legend><div id="f-degree" class="chips"></div></fieldset>
+                  <fieldset><legend>公司规模</legend><div id="f-scale" class="chips"></div></fieldset>
+                </div>
+                <div>
+                  <h4>读完 JD 后再筛</h4>
+                  <fieldset><legend>招聘类型</legend><div id="recruit-types" class="chips"></div></fieldset>
+                  <div class="fields">
+                    <label>最低日薪（元）<input type="number" id="min-daily" min="0"></label>
+                    <label>最低月薪（K）<input type="number" id="min-monthly" min="0" step="0.5"></label>
+                    <label>最小公司规模（人）<input type="number" id="min-size" min="0"></label>
+                    <label>规模未知时
+                      <select id="unknown-size"><option value="review">保留，标记待核对</option><option value="drop">剔除</option></select></label>
+                    <label>毕业年份<input type="number" id="grad-year" placeholder="不限"></label>
+                    <label>每周最多出勤天数<input type="number" id="max-days" min="1" max="7" placeholder="不限"></label>
+                    <label>最长可实习月数<input type="number" id="max-months" min="1" max="24" placeholder="不限"></label>
+                  </div>
+                  <label class="check"><input type="checkbox" id="exclude-inactive"> 排除长期未活跃的招聘者</label>
+                  <label class="check"><input type="checkbox" id="one-per-company"> 每轮每家公司只投一个岗位</label>
+                  <label>排除公司（每行一家）<textarea id="exclude-companies" rows="3"></textarea></label>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="group" data-group="rules">
+            <summary><span class="g-name">岗位规则</span><span class="g-sum" id="sum-rules"></span></summary>
+            <div class="g-body">
+              <p class="hint">按正则表达式判断，用 | 分隔多个词。一般不用改。</p>
+              <div class="grid2">
+                <div>
+                  <label>标题必须包含<textarea id="title-include" rows="3"></textarea></label>
+                  <label>标题排除<textarea id="title-exclude" rows="4"></textarea></label>
+                  <label>实习/校招信号<textarea id="campus-signals" rows="2"></textarea></label>
+                </div>
+                <div>
+                  <label>JD 排除词（销售、培训类）<textarea id="shell-words" rows="3"></textarea></label>
+                  <label>JD 硬性要求排除<textarea id="hard-reject" rows="3"></textarea></label>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="group" data-group="greeting">
+            <summary><span class="g-name">招呼语</span><span class="g-sum" id="sum-greeting"></span></summary>
+            <div class="g-body">
+              <div class="fields">
+                <label>目标字数<input type="number" id="target-chars" min="40"></label>
+                <label>最多字数<input type="number" id="max-chars" min="40"></label>
+                <label>禁用词（顿号或逗号分隔）<input type="text" id="banned"></label>
+                <label>语气要求<input type="text" id="tone"></label>
+              </div>
+              <h4>不用 AI 时的文案</h4>
+              <div class="mode-row">
+                <label class="mode"><input type="radio" name="greet-source" value="smart">
+                  <span><b>智能模板</b>：按 JD 摘一句工作内容，再引用简历和 JD 都有的技能</span></label>
+                <label class="mode"><input type="radio" name="greet-source" value="custom">
+                  <span><b>自定义模板</b>：轮流使用下面启用的模板，方便在「投递记录」里比较哪个回复率高</span></label>
+              </div>
+              <div id="templates" class="templates"></div>
+              <div class="row"><button type="button" id="add-template" class="ghost">添加模板</button>
+                <span class="muted">可用变量：{公司} {岗位} {城市} {匹配技能}。没有可引用的技能时，含 {匹配技能} 的模板会被跳过。</span></div>
+              <h4>试写一条</h4>
+              <div class="fields">
+                <label>岗位名称<input type="text" id="try-title" placeholder="Agent 开发实习生"></label>
+                <label>公司<input type="text" id="try-company" placeholder="某科技"></label>
+              </div>
+              <label>岗位描述<textarea id="try-jd" rows="3"></textarea></label>
+              <div class="row"><button type="button" id="try-btn" class="ghost">按已保存的设置生成（不会发送）</button></div>
+              <p id="try-out" class="try-out"></p>
+            </div>
+          </details>
+
+          <details class="group" data-group="ai" id="ai-section">
+            <summary><span class="g-name">AI 写招呼语</span><span class="g-sum" id="sum-ai"></span></summary>
+            <div class="g-body">
+              <label class="check"><input type="checkbox" id="ai-enabled"> 用 AI 写招呼语（关闭时用上面的模板）</label>
+              <div class="fields">
+                <label>API 地址<input type="url" id="ai-base" placeholder="https://api.deepseek.com"></label>
+                <label>模型
+                  <span class="model-pick">
+                    <select id="ai-model-pick" aria-label="选择模型"></select>
+                    <button type="button" id="ai-models-refresh" class="ghost icon-btn" title="从接口读取模型列表" aria-label="从接口读取模型列表">↻</button>
+                  </span>
+                  <input type="text" id="ai-model" placeholder="手动填写模型名称" hidden></label>
+                <label>API Key<input type="password" id="ai-key" autocomplete="off" placeholder="留空沿用已保存的"></label>
+              </div>
+              <label>文风偏好（可选）<input type="text" id="ai-prompt"></label>
+              <div class="row"><button type="button" id="test-ai" class="ghost">测试连接</button><span id="ai-result" class="muted"></span></div>
+              <p class="hint">OpenAI 兼容接口。模型服务会收到简历和岗位 JD，调用可能产生费用。Key 保存在本机浏览器里，未加密。</p>
+            </div>
+          </details>
+
+          <details class="group" data-group="pace">
+            <summary><span class="g-name">发送节奏与上限</span><span class="g-sum" id="sum-pace"></span></summary>
+            <div class="g-body">
+              <div class="fields">
+                <label>发送间隔最短（秒）<input type="number" id="gap-min" min="15"></label>
+                <label>发送间隔最长（秒）<input type="number" id="gap-max" min="15"></label>
+                <label>每日发送上限（条）<input type="number" id="daily-max" min="1" max="150"></label>
+                <label>搜索页间隔（秒）<input type="number" id="nav-seconds" min="3"></label>
+                <label>读 JD 间隔（秒）<input type="number" id="detail-seconds" min="2"></label>
+                <label>每批搜索组数<input type="number" id="max-groups" min="1" max="50"></label>
+                <label>手动审核每批岗位数<input type="number" id="jd-per-batch" min="1" max="100"></label>
+              </div>
+              <p class="hint">发送间隔最短 15 秒；每日上限按当天实际发出的条数计算，跨任务累计。间隔太短、发得太多容易触发 BOSS 的安全验证，遇到验证插件会暂停，请在 BOSS 窗口手动完成。</p>
+            </div>
+          </details>
+
+          <details class="group" data-group="notify">
+            <summary><span class="g-name">企业微信提醒</span><span class="g-sum" id="sum-notify"></span></summary>
+            <div class="g-body">
+              <label class="check"><input type="checkbox" id="notify-enabled"> 任务结束、候选待审核或需要我处理时，推送到企业微信群</label>
+              <label>群机器人 Webhook 地址<input type="url" id="notify-url" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=…" autocomplete="off"></label>
+              <div class="row"><button type="button" id="test-notify" class="ghost">发送测试消息</button><span id="notify-result" class="muted"></span></div>
+              <p class="hint">只推送汇总数字（发送、待核验条数和暂停原因），不含公司、岗位和招呼语。</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="save-bar">
+          <button type="submit" class="primary">保存并进入投递</button>
+          <span id="save-result" class="muted"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- 记录 -->
+    <section id="tab-records" class="tab">
+      <div class="card" id="analysis-card">
+        <div class="status-head">
+          <h2>结果分析 <span id="analysis-runs" class="muted"></span></h2>
+          <div class="segmented" role="group" aria-label="统计时间范围">
+            <button type="button" data-period="all" class="active" aria-pressed="true">全部</button>
+            <button type="button" data-period="today">今天</button>
+            <button type="button" data-period="7d">近 7 天</button>
+            <button type="button" data-period="30d">近 30 天</button>
+          </div>
+        </div>
+        <dl class="stats" id="reply-totals"></dl>
+        <p class="hint" id="reply-summary"></p>
+        <div class="reply-tools">
+          <label class="check"><input id="reply-auto" type="checkbox" disabled aria-describedby="reply-help">自动识别 HR 回复</label>
+          <button id="reply-check" class="ghost" type="button" disabled>立即检查</button>
+          <span id="reply-progress" role="status" class="muted"></span>
+          <p id="reply-help" class="hint">在 BOSS 消息页点开会话，加载招呼语和回复。开启后会在消息变化时检查，并约每分钟复查一次。仅在本机匹配，不保存对方消息正文。</p>
+        </div>
+        <div class="grid2 charts">
+          <figure><figcaption>投递漏斗（岗位数）</figcaption><div class="hbars" id="chart-funnel"></div></figure>
+          <figure><figcaption>筛选剔除原因（岗位数）</figcaption><div class="hbars" id="chart-drops"></div></figure>
+          <figure><figcaption>已发送岗位的城市</figcaption><div class="hbars" id="chart-city"></div></figure>
+          <figure><figcaption>已发送岗位的薪资段</figcaption><div class="hbars" id="chart-salary"></div></figure>
+        </div>
+        <figure>
+          <figcaption class="daily-caption">按投递日期看回复 <span class="muted">最近 30 个投递日</span>
+            <span class="chart-legend"><span>已发送</span><span>其中已回复</span></span>
+          </figcaption>
+          <div class="cols" id="chart-day"></div>
+        </figure>
+        <details class="data-table"><summary>查看数据表</summary><div class="table-wrap"><table id="analysis-table">
+          <thead><tr><th>图表</th><th>项目</th><th class="num">数量</th></tr></thead><tbody></tbody></table></div></details>
+        <p class="hint">前四项和剔除原因按任务开始日期统计，最多保留 200 个任务。发送和回复按投递日期统计，只计确认发出的招呼语。点击城市、薪资或日期查看明细。</p>
+        <div class="chart-tip" id="chart-tip" role="tooltip" hidden></div>
+      </div>
+
+      <div class="card" id="reply-card">
+        <div class="status-head">
+          <h2>回复率对比 <span id="reply-period" class="muted"></span></h2>
+          <div class="segmented" role="group" aria-label="回复率分组">
+            <button type="button" data-reply-group="variant" class="active" aria-pressed="true">招呼语</button>
+            <button type="button" data-reply-group="query">关键词</button>
+            <button type="button" data-reply-group="city">城市</button>
+            <button type="button" data-reply-group="day">日期</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="reply-groups">
+          <thead><tr><th id="reply-dimension">招呼语来源</th><th class="num">已发送</th><th class="num">已回复</th>
+            <th class="num">回复率</th><th class="num">回复用时中位数</th></tr></thead><tbody></tbody>
+        </table></div>
+        <p class="hint">点击分组查看对应的投递。带 * 的分组发送不足 20 条，回复率仅供参考。用时只统计有招聘方回复时间的记录。</p>
+      </div>
+      <div class="card" id="ledger-card" tabindex="-1">
+        <div class="status-head">
+          <h2>投递明细 <span id="ledger-count" class="muted" aria-live="polite"></span></h2>
+          <button type="button" id="export-csv" class="ghost" disabled>导出筛选结果 CSV</button>
+        </div>
+        <div class="ledger-filters">
+          <select id="ledger-status" aria-label="筛选投递和回复状态">
+            <option value="all">全部状态</option>
+            <option value="sent">已发送</option>
+            <option value="replied">已回复</option>
+            <option value="auto">已回复 · 自动识别</option>
+            <option value="manual">已回复 · 手动标记</option>
+            <option value="unreplied">未回复</option>
+            <option value="awaiting">待跟进 · 满 24 小时未回复</option>
+            <option value="ignored">已撤销回复标记</option>
+            <option value="unverified">待核验</option>
+            <option value="history">历史导入或会话中已有</option>
+          </select>
+          <input type="text" id="ledger-search" placeholder="搜索公司、岗位、城市、关键词或招呼语" aria-label="搜索投递明细">
+          <button type="button" class="ghost" id="ledger-reset">清空筛选</button>
+          <button type="button" id="ledger-group" hidden></button>
+        </div>
+        <p class="hint">投递满 24 小时未回复的记录列为待跟进。核对聊天后，可勾选或取消回复标记。撤销后不再自动标记该条记录。</p>
+        <p class="hint" id="ledger-pending" hidden>待核验的消息尚未确认发出，仍占当天额度。请在 BOSS 聊天中核对。</p>
+        <div class="table-wrap"><table id="ledger-table">
+          <thead><tr><th>投递时间</th><th>公司与岗位</th><th>发送状态</th><th>已回复</th><th>招呼语</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div id="ledger-pages" class="row" hidden>
+          <button type="button" class="ghost" id="ledger-prev">上一页</button>
+          <span class="muted" id="ledger-page"></span>
+          <button type="button" class="ghost" id="ledger-next">下一页</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>导入历史台账</h2>
+        <p class="hint">把项目里《投递台账.md》的内容粘贴进来，插件会提取岗位链接和公司，避免重复投递。</p>
+        <textarea id="ledger-import" rows="5"></textarea>
+        <div class="row"><button id="import-ledger" class="ghost">导入</button><span id="import-result" class="muted"></span></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
