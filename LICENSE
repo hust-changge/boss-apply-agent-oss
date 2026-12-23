@@ -1,22 +1,34 @@
-MIT License
+Commercial Use Restrictions for Original Contributions
 
 Copyright (c) 2026 hust-changge
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Commercial use of the Work or any portion or modification of it requires
+prior express written permission from the owner of the GitHub account
+@hust-changge (https://github.com/hust-changge), within the scope and
+duration specified in that permission. Commercial use includes sale,
+paid distribution, paid hosting or support, integration into commercial
+products or services, and internal use in business operations for
+commercial advantage, whether or not the Work itself is separately billed.
+Publication, attribution, or silence does not constitute permission.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+These terms cover only original material owned by @hust-changge in this
+repository, including original additions and modifications (the "Work").
+Third-party material remains governed by its own licenses. These terms
+do not revoke rights previously granted under other licenses or limit
+rights that applicable law grants independently of this license.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Subject to these terms, you may use, copy, study, modify, merge, publish
+and redistribute the Work free of charge solely for noncommercial purposes.
+Copies, substantial portions and derivative works must retain this entire
+license and the copyright notices. The same restrictions apply to the
+Work in modified and redistributed versions. You may not grant broader
+rights than you received. All other rights are reserved.
 
+DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.

@@ -1,6 +1,6 @@
 # BOSS 投递助手
 
-[![MIT License](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
+[商用须事先书面授权](LICENSE)
 [![Chrome / Edge](https://img.shields.io/badge/Chrome%20%2F%20Edge-Manifest%20V3-16835d)](browser-extension/manifest.json)
 [![Python](https://img.shields.io/badge/Python-3.12-3776ab)](requirements.txt)
 
@@ -177,4 +177,4 @@ python -m playwright install chromium
 
 ## 许可
 
-项目原创代码采用 [MIT 许可证](LICENSE)。随附的 [PDF.js](browser-extension/vendor/pdfjs/LICENSE) 和 [Adobe CMaps](browser-extension/vendor/pdfjs/cmaps/LICENSE) 保留各自的许可声明。
+**未经 [@hust-changge](https://github.com/hust-changge) 事先书面授权，禁止将本人享有著作权的原创代码及修改用于商业目的**，包括销售、收费服务、集成到商业产品及企业内部经营使用。第三方代码沿用各自的许可，已按其他许可授予的权利不受影响。非商业使用、修改与分发须遵守[完整许可](LICENSE)。随附的 [PDF.js](browser-extension/vendor/pdfjs/LICENSE) 和 [Adobe CMaps](browser-extension/vendor/pdfjs/cmaps/LICENSE) 保留各自的许可声明。
