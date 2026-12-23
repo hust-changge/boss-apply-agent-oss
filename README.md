@@ -178,3 +178,5 @@ python -m playwright install chromium
 ## 许可
 
 **未经 [@hust-changge](https://github.com/hust-changge) 事先书面授权，禁止将本人享有著作权的原创代码及修改用于商业目的**，包括销售、收费服务、集成到商业产品及企业内部经营使用。第三方代码沿用各自的许可，已按其他许可授予的权利不受影响。非商业使用、修改与分发须遵守[完整许可](LICENSE)。随附的 [PDF.js](browser-extension/vendor/pdfjs/LICENSE) 和 [Adobe CMaps](browser-extension/vendor/pdfjs/cmaps/LICENSE) 保留各自的许可声明。
+
+**No Claude** 适用于上述原创内容。[许可第 2 条](LICENSE)排除 Anthropic、其关联方、代表其行事的人员及为其利益运行的 Claude、Claude Code 等系统。商业授权不豁免该限制。
